@@ -151,13 +151,15 @@ class LubimyCzytacProvider {
     const $ = cheerio.load(decodedData);
     const matches = [];
 
-    $('.authorAllBooks__single').each((index, element) => {
-      const $book = $(element);
-      const $bookInfo = $book.find('.authorAllBooks__singleText');
+    // New DOM structure: .book-card containers with .book-card__title and .book-card__author
+    $('.book-card__title').each((index, element) => {
+      const $titleLink = $(element);
+      const title = $titleLink.text().trim() || $titleLink.attr('title')?.trim() || '';
+      const bookUrl = $titleLink.attr('href');
 
-      const title = $bookInfo.find('.authorAllBooks__singleTextTitle').text().trim();
-      const bookUrl = $bookInfo.find('.authorAllBooks__singleTextTitle').attr('href');
-      const authors = $bookInfo.find('a[href*="/autor/"]').map((i, el) => $(el).text().trim()).get();
+      // Authors are siblings within the same .book-card, in .book-card__author a elements
+      const $bookCard = $titleLink.closest('.book-card');
+      const authors = $bookCard.find('.book-card__author a').map((i, el) => $(el).text().trim()).get();
 
       if (title && bookUrl) {
         matches.push({
